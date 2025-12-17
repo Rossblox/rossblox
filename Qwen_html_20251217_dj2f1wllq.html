@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Rossblox — кроссплатформенная игровая вселенная. Создавай, играй, зарабатывай. Безопасно. На любом устройстве.">
+  <title>Rossblox — Создавай, играй, делись!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #fff9f0;
+      --text-primary: #0d1b2a;
+      --text-secondary: #444444;
+      --accent: #ff6f00;
+      --accent-hover: #e05d00;
+      --card-bg: #ffffff;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --border: #e0e0e0;
+    }
+
+    .dark-theme {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #1e252e;
+      --text-primary: #e6edf3;
+      --text-secondary: #a1b0c1;
+      --accent: #ff8c42;
+      --accent-hover: #ff6f00;
+      --card-bg: #1c2128;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --border: #30363d;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ===== КНОПКА АВТОРИЗАЦИИ ===== */
+    #authButton {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      background: white;
+      color: #333;
+      border: 1px solid #ddd;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background 0.2s;
+    }
+
+    .dark-theme #authButton {
+      background: #1c1c1c;
+      color: white;
+      border-color: #444;
+    }
+
+    #authButton:hover {
+      background: #f0f0f0;
+    }
+
+    .dark-theme #authButton:hover {
+      background: #2a2a2a;
+    }
+
+    /* ===== СИСТЕМА РОЛЕЙ ===== */
+    .role-indicator {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: var(--accent);
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      z-index: 2000;
+      box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .role-indicator:hover {
+      background: var(--accent-hover);
+      transform: scale(1.03);
+    }
+
+    /* ===== МОДАЛЬНЫЕ ОКНА ===== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 1999;
+    }
+
+    .role-modal,
+    .profile-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 2000;
+      width: 90%;
+      max-width: 400px;
+    }
+
+    .role-modal-content,
+    .profile-modal-content {
+      background: var(--card-bg);
+      padding: 1.8rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px var(--shadow);
+      position: relative;
+    }
+
+    .modal.hidden,
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .role-modal h3,
+    .profile-modal h3 {
+      margin-bottom: 1.2rem;
+      font-size: 1.3rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .role-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .role-option {
+      background: var(--bg-tertiary);
+      border: none;
+      padding: 0.75rem;
+      border-radius: 10px;
+      color: var(--text-primary);
+      text-align: left;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .role-option:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-close:hover {
+      color: var(--accent);
+    }
+
+    /* ===== ПРОФИЛЬ ===== */
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 1.2rem;
+      border: 3px solid var(--accent);
+    }
+
+    .profile-nickname-input {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .profile-save-btn {
+      width: 100%;
+      padding: 0.75rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .profile-save-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+    header {
+      background-color: var(--bg-secondary);
+      padding: 1rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ff8c42, #ff6f00);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.25rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 600;
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    nav a:hover, nav a:focus {
+      background-color: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .theme-toggle {
+      background: none;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      transition: background 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.2s, transform 0.15s;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn:hover, .btn:focus {
+      background-color: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent);
+      color: white;
+    }
+
+    .hero {
+      padding: 6rem 0;
+      text-align: center;
+      background: var(--bg-tertiary);
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      margin-bottom: 1.25rem;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      max-width: 700px;
+      margin: 0 auto 2.5rem;
+      color: var(--text-secondary);
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .features {
+      padding: 5rem 0;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.25rem;
+      margin-bottom: 3rem;
+      font-weight: 700;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .feature-card {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 16px var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 24px var(--shadow);
+    }
+
+    .feature-card h3 {
+      margin: 1rem 0 0.75rem;
+      font-size: 1.35rem;
+    }
+
+    .feature-card p {
+      color: var(--text-secondary);
+    }
+
+    .download {
+      padding: 5rem 0;
+      background: var(--bg-tertiary);
+      text-align: center;
+    }
+
+    .platforms {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .platform {
+      background: var(--card-bg);
+      padding: 1.25rem 0.75rem;
+      border-radius: 14px;
+      width: 110px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px var(--shadow);
+      transition: transform 0.2s;
+    }
+
+    .platform:hover {
+      transform: scale(1.05);
+    }
+
+    .platform svg {
+      width: 40px;
+      height: 40px;
+      fill: var(--text-primary);
+    }
+
+    .platform span {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    footer {
+      background: var(--bg-secondary);
+      padding: 4rem 0 2rem;
+      margin-top: 4rem;
+    }
+
+    .footer-content {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .footer-section h3 {
+      margin-bottom: 1.25rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .footer-section ul {
+      list-style: none;
+    }
+
+    .footer-section ul li {
+      margin-bottom: 0.75rem;
+    }
+
+    .footer-section a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-section a:hover, .footer-section a:focus {
+      color: var(--accent);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      nav ul {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: var(--bg-secondary);
+        flex-direction: column;
+        padding: 1.5rem 0;
+        box-shadow: 0 6px 12px var(--shadow);
+        clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+        transition: clip-path 0.4s ease-in-out;
+      }
+
+      nav ul.active {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero p {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body class="dark-theme">
+
+  <!-- Кнопка авторизации -->
+  <button id="authButton">
+    <svg width="16" height="16" viewBox="0 0 24 24" style="fill:currentColor">
+      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+      <path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z" fill="#4285F4"/>
+      <path d="M12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="#34A853"/>
+      <path d="M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="#FBBC05"/>
+      <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z" fill="#EA4335"/>
+    </svg>
+    Загрузка...
+  </button>
+
+  <!-- Система ролей -->
+  <div id="roleIndicator" class="role-indicator" role="button" tabindex="0" aria-haspopup="dialog">
+    Вы Главный Создатель
+  </div>
+
+  <!-- Модальное окно выбора роли -->
+  <div id="roleModal" class="role-modal modal hidden" role="dialog" aria-modal="true" aria-labelledby="roleModalTitle">
+    <div class="role-modal-content">
+      <h3 id="roleModalTitle">Вы можете изменить свой опыт.</h3>
+      <div class="role-list">
+        <button class="role-option" data-role="Главный Создатель">Главный Создатель</button>
+        <button class="role-option" data-role="Главный Администратор">Главный Администратор</button>
+        <button class="role-option" data-role="Главный Модератор">Главный Модератор</button>
+        <button class="role-option" data-role="Главный Стажер">Главный Стажер</button>
+        <button class="role-option" data-role="Администратор">Администратор</button>
+        <button class="role-option" data-role="Модератор">Модератор</button>
+        <button class="role-option" data-role="Стажер">Стажер</button>
+        <button class="role-option" data-role="Донатер">Донатер</button>
+        <button class="role-option" data-role="Игрок">Игрок</button>
+      </div>
+      <button id="closeRoleModal" class="btn-close" aria-label="Закрыть">✕</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно профиля -->
+  <div id="profileModal" class="profile-modal modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="profile-modal-content">
+      <h3 id="profileModalTitle">Ваш профиль</h3>
+      <img id="profileAvatar" class="profile-avatar" src="https://i.ytimg.com/vi/Ifv7Ae0E0D4/maxresdefault.jpg" alt="Аватар">
+      <input type="text" id="nicknameInput" class="profile-nickname-input" placeholder="Введите ваш ник" maxlength="20">
+      <button id="saveNickname" class="profile-save-btn">Сохранить ник</button>
+      <button id="closeProfileModal" class="btn-close" aria-label="Закрыть">✕</button>
+    </div>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" aria-hidden="true"></div>
+
+  <header>
+    <div class="container header-content">
+      <div class="logo">Rossblox</div>
+      <button class="mobile-menu-btn" aria-label="Открыть меню" id="mobileMenuBtn">☰</button>
+      <nav>
+        <ul id="mainNav">
+          <li><a href="#home">Главная</a></li>
+          <li><a href="#games">Игры</a></li>
+          <li><a href="#create">Создать</a></li>
+          <li><a href="#community">Сообщество</a></li>
+          <li><a href="#support">Поддержка</a></li>
+        </ul>
+      </nav>
+      <button class="theme-toggle" aria-label="Переключить тему" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="container">
+        <h1>Бесконечные миры в твоих руках</h1>
+        <p>Создавай игры, играй с друзьями и делись своими идеями — на любом устройстве!</p>
+        <div class="hero-buttons">
+          <a href="#download" class="btn">Скачать бесплатно</a>
+          <a href="#create" class="btn btn-outline">Начать создавать</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="container">
+        <h2 class="section-title">Почему выбирают Rossblox?</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <h3>Кроссплатформенность</h3>
+            <p>Играй на ПК, телефоне, планшете или консоли — прогресс всегда синхронизирован.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Конструктор игр</h3>
+            <p>Простой редактор для новичков и мощные инструменты для опытных разработчиков.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Безопасность</h3>
+            <p>Родительский контроль, модерация чата и защита от нежелательного контента.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Зарабатывай</h3>
+            <p>Продавай свои творения и получай реальные рубли или внутриигровую валюту.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" id="download">
+      <div class="container">
+        <h2 class="section-title">Доступно на всех платформах</h2>
+        <div class="platforms">
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <span>Windows</span>
+          </div>
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span>macOS</span>
+          </div>
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M17 15h2v2h-2v-2zm0-4h2v2h-2v-2zm0-4h2v2h-2V7zm-6 8h2v2h-2v-2zm0-4h2v2h-2v-2zm0-4h2v2h-2V7zm-6 8h2v2H5v-2zm0-4h2v2H5v-2zm0-4h2v2H5V7z"/></svg>
+            <span>Android</span>
+          </div>
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-4h2v2h-2v-2zm0-8h2v6h-2V8z"/></svg>
+            <span>iOS</span>
+          </div>
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            <span>Xbox</span>
+          </div>
+          <div class="platform">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+            <span>PlayStation</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>О нас</h3>
+          <ul>
+            <li><a href="#">Команда</a></li>
+            <li><a href="#">Вакансии</a></li>
+            <li><a href="#">Пресса</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Поддержка</h3>
+          <ul>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Чат поддержки</a></li>
+            <li><a href="#">Безопасность</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Для разработчиков</h3>
+          <ul>
+            <li><a href="#">Документация</a></li>
+            <li><a href="#">API</a></li>
+            <li><a href="#">Гранты</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h3>Соцсети</h3>
+          <ul>
+            <li><a href="#">VK</a></li>
+            <li><a href="#">Telegram</a></li>
+            <li><a href="#">YouTube</a></li>
+            <li><a href="#">TikTok</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">
+        © 2025 Rossblox. Все права защищены.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase SDK (compat версия — работает в HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // 🔥 ТВОЙ КОНФИГ — РАБОТАЕТ С ТВОИМ ПРОЕКТОМ
+    const firebaseConfig = {
+      apiKey: "AIzaSyAwmfpHWDQFLfCNaYBDmvPmkIEOVr6EQNg",
+      authDomain: "rossblox-d0d6a.firebaseapp.com",
+      projectId: "rossblox-d0d6a",
+      storageBucket: "rossblox-d0d6a.firebasestorage.app",
+      messagingSenderId: "840623131016",
+      appId: "1:840623131016:web:eed8a2d557205c10e5123d",
+      measurementId: "G-ZXM4HZ1K2B"
+    };
+
+    // Инициализация Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // === ГЛОБАЛЬНЫЕ ЭЛЕМЕНТЫ ===
+    const authButton = document.getElementById('authButton');
+    const roleIndicator = document.getElementById('roleIndicator');
+    const roleModal = document.getElementById('roleModal');
+    const profileModal = document.getElementById('profileModal');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const closeRoleModalBtn = document.getElementById('closeRoleModal');
+    const closeProfileModalBtn = document.getElementById('closeProfileModal');
+    const nicknameInput = document.getElementById('nicknameInput');
+    const saveNicknameBtn = document.getElementById('saveNickname');
+    const roleOptions = document.querySelectorAll('.role-option');
+    const themeToggle = document.getElementById('themeToggle');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mainNav = document.getElementById('mainNav');
+
+    // === ТЕМА ===
+    const savedTheme = localStorage.getItem('rossblox-theme') || 'dark';
+    if (savedTheme === 'light') {
+      document.body.classList.remove('dark-theme');
+    } else {
+      document.body.classList.add('dark-theme');
+    }
+    themeToggle.textContent = document.body.classList.contains('dark-theme') ? '🌙' : '☀️';
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark-theme');
+      const isDark = document.body.classList.contains('dark-theme');
+      themeToggle.textContent = isDark ? '🌙' : '☀️';
+      localStorage.setItem('rossblox-theme', isDark ? 'dark' : 'light');
+    });
+
+    // === МОБИЛЬНОЕ МЕНЮ ===
+    mobileMenuBtn.addEventListener('click', () => {
+      mainNav.classList.toggle('active');
+      const isOpen = mainNav.classList.contains('active');
+      mobileMenuBtn.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+      mobileMenuBtn.textContent = isOpen ? '✕' : '☰';
+    });
+    document.querySelectorAll('#mainNav a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('active');
+        mobileMenuBtn.textContent = '☰';
+        mobileMenuBtn.setAttribute('aria-label', 'Открыть меню');
+      });
+    });
+
+    // === СИСТЕМА РОЛЕЙ ===
+    let currentRole = localStorage.getItem('rossblox-role') || 'Главный Создатель';
+    roleIndicator.textContent = currentRole;
+
+    roleIndicator.addEventListener('click', () => {
+      roleModal.classList.remove('hidden');
+      modalOverlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+
+    function closeRoleModal() {
+      roleModal.classList.add('hidden');
+      modalOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    closeRoleModalBtn?.addEventListener('click', closeRoleModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (!roleModal.classList.contains('hidden')) closeRoleModal();
+      if (!profileModal.classList.contains('hidden')) closeProfileModal();
+    });
+
+    roleOptions.forEach(button => {
+      button.addEventListener('click', () => {
+        const selectedRole = button.getAttribute('data-role');
+        roleIndicator.textContent = selectedRole;
+        localStorage.setItem('rossblox-role', selectedRole);
+        closeRoleModal();
+      });
+    });
+
+    // === ПРОФИЛЬ И НИК ===
+    let nickname = localStorage.getItem('rossblox-nickname') || '';
+
+    function closeProfileModal() {
+      profileModal.classList.add('hidden');
+      modalOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    closeProfileModalBtn?.addEventListener('click', closeProfileModal);
+
+    saveNicknameBtn?.addEventListener('click', () => {
+      const newNick = nicknameInput.value.trim();
+      if (newNick) {
+        nickname = newNick;
+        localStorage.setItem('rossblox-nickname', nickname);
+        alert(`Ник успешно сохранён: ${nickname}`);
+        closeProfileModal();
+      } else {
+        alert('Пожалуйста, введите ник.');
+      }
+    });
+
+    // === АВТОРИЗАЦИЯ ЧЕРЕЗ GOOGLE ===
+    function updateAuthButton() {
+      auth.onAuthStateChanged(user => {
+        if (user) {
+          // Пользователь вошёл
+          authButton.innerHTML = 'Перейти в аккаунт';
+          authButton.onclick = () => {
+            nicknameInput.value = nickname;
+            profileModal.classList.remove('hidden');
+            modalOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+          };
+        } else {
+          // Не вошёл
+          authButton.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" style="fill:currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>
+              <path d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6z" fill="#4285F4"/>
+              <path d="M12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" fill="#34A853"/>
+              <path d="M12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="#FBBC05"/>
+              <path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4z" fill="#EA4335"/>
+            </svg>
+            Зарегистрироваться через Google
+          `;
+          authButton.onclick = () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+              .catch(error => {
+                console.error("Ошибка входа:", error);
+                alert("Не удалось войти через Google. Попробуйте снова.");
+              });
+          };
+        }
+      });
+    }
+
+    updateAuthButton();
+
+    // Закрытие модалок по Esc
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!roleModal.classList.contains('hidden')) closeRoleModal();
+        if (!profileModal.classList.contains('hidden')) closeProfileModal();
+      }
+    });
+  </script>
+</body>
+</html>
